@@ -1,0 +1,17 @@
+-- config.json --
+{
+  "license": "GPL-3.0-only",
+  "targets": {
+    "cask": {},
+    "arch": {},
+    "nix": {},
+    "scoop": {},
+    "winget": {},
+    "chocolatey": {},
+    "ebuild-binary": {
+      "category": "app-misc"
+    }
+  }
+}
+-- adoption-blockers.txt --
+Tagged build produces only rntocase while old ebuild installed 14 commands. Implement and test compatibility aliases/symlinks or intentional new CLI command paths; verify manpages and all package formats from GoReleaser. Release a new version after fix; integrate draft attachment and retire direct tap writer.
