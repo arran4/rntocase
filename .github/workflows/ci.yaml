@@ -141,6 +141,22 @@ jobs:
           version: latest
       - run: go test -v ./...
       - run: go vet ./...
+      - name: Generate package candidates from the historical release
+        if: github.event_name == 'pull_request'
+        uses: arran4/pull-packager@v0.1.3
+        with:
+          version: v0.1.3
+          mode: release
+          tag: v0.3.3
+          output: candidate
+      - name: Verify unified CLI package candidates
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          jq -e '([.files[].target] | unique | sort) == ["arch","cask","chocolatey","ebuild","nix","scoop","winget"]' candidate/pull-packager-index.json
+          grep -F 'binary "rntocase"' candidate/rntocase-cask.rb
+          test -s candidate/rntocase-bin-0.3.3.ebuild
+          ! grep -Eq '^[[:space:]]*(dobin|newbin|doexe|newexe).*rntocamel' candidate/rntocase-bin-0.3.3.ebuild
 
   validation-windows:
     name: Windows Symlink Policy Regression
@@ -341,7 +357,7 @@ jobs:
   publisher:
     name: Release Publisher
     needs: [route, release-ready]
-    if: ${{ needs.route.outputs.run_publisher == 'true' }}
+    if: ${{ needs.route.outputs.run_publisher == 'true' && !contains(github.ref, '-test') }}
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.workflow }}-publish-${{ github.ref }}
@@ -362,7 +378,24 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: release-context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
+          [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$GITHUB_SHA" ]]
+          stable=false
+          existing=false
+          [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || stable=true
+          if gh release view "$TAG" --json isDraft --jq '.isDraft == false' 2>/dev/null | grep -qx true; then
+            existing=true
+          fi
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          echo "existing=$existing" >> "$GITHUB_OUTPUT"
       - name: Run GoReleaser (Sole Release Owner)
+        if: steps.release-context.outputs.existing != 'true'
         uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
@@ -370,4 +403,32 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAP_GITHUB_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
+      - name: Attach package definitions to stable draft
+        if: steps.release-context.outputs.stable == 'true' && steps.release-context.outputs.existing != 'true'
+        uses: arran4/pull-packager@v0.1.3
+        with:
+          version: v0.1.3
+          mode: release
+          tag: ${{ github.ref_name }}
+          upload: 'true'
+      - name: Verify stable index and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          STABLE: ${{ steps.release-context.outputs.stable }}
+          EXISTING: ${{ steps.release-context.outputs.existing }}
+        run: |
+          set -euo pipefail
+          if [[ "$STABLE" == true ]]; then
+            tmp="$(mktemp -d)"
+            trap 'rm -rf "$tmp"' EXIT
+            gh release download "$TAG" --pattern pull-packager-index.json --dir "$tmp"
+            jq -e --arg tag "$TAG" '.tag == $tag and ([.files[].target] | unique | sort) == ["arch","cask","chocolatey","ebuild","nix","scoop","winget"]' "$tmp/pull-packager-index.json"
+            if [[ "$EXISTING" != true ]]; then cmp candidate/pull-packager-index.json "$tmp/pull-packager-index.json"; fi
+          fi
+          [[ "$EXISTING" != true ]] || exit 0
+          if [[ "$STABLE" == true ]]; then
+            gh release edit "$TAG" --draft=false
+          else
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          fi
