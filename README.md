@@ -19,6 +19,13 @@ A series of files to help you /rename/ files from one type to another.
 
 * Note: this is a work in progress. I will happily change how things work so please do not use in a script (or without verification) unless you're fixing it to a particular version.
 
+## Gentoo compatibility commands
+
+The Gentoo binary package installs `rntocase`, its manual pages and wrappers
+for the standalone commands previously packaged by arrans_overlay. For
+example, `rnacronym --dry-run file.txt` runs
+`rntocase acronym --dry-run file.txt`. The executables install in `/usr/bin`.
+
 # Behavior
 
 ## Rename Safety & Preflight

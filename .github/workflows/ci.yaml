@@ -156,6 +156,8 @@ jobs:
           jq -e '([.files[].target] | unique | sort) == ["arch","cask","chocolatey","ebuild","nix","scoop","winget"]' candidate/pull-packager-index.json
           grep -F 'binary "rntocase"' candidate/rntocase-cask.rb
           test -s candidate/rntocase-bin-0.3.3.ebuild
+          grep -F 'install_compat rntocamel camel' candidate/rntocase-bin-0.3.3.ebuild
+          grep -F 'doman man/rntocase*.1' candidate/rntocase-bin-0.3.3.ebuild
           ! grep -Eq '^[[:space:]]*(dobin|newbin|doexe|newexe).*rntocamel' candidate/rntocase-bin-0.3.3.ebuild
 
   validation-windows:

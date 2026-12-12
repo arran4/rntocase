@@ -13,3 +13,45 @@
     }
   }
 }
+-- ebuild-binary/ebuild.tmpl --
+# SPDX-License-Identifier: GPL-3.0-only
+EAPI={{.Target.EAPI}}
+
+DESCRIPTION={{shellQuote .Description}}
+HOMEPAGE={{shellQuote .Homepage}}
+SRC_URI="
+{{range .Assets}}	{{.GentooArch}}? ( {{.URL}} )
+{{end}}"
+LICENSE={{shellQuote .License}}
+SLOT={{shellQuote .Target.Slot}}
+KEYWORDS="{{join .Target.Keywords " "}}"
+RESTRICT="strip test"
+
+S="${WORKDIR}"
+
+src_configure() { :; }
+src_compile() { :; }
+
+install_compat() {
+	printf '#!/bin/sh\nexec /usr/bin/rntocase %s "$@"\n' "$2" | newbin - "$1" ||
+		die "Failed to install $1 compatibility command"
+}
+
+src_install() {
+	dobin rntocase
+	doman man/rntocase*.1
+	install_compat rnacronym acronym
+	install_compat rnreverse reverse
+	install_compat rntocamel camel
+	install_compat rntodarwin darwin
+	install_compat rntodelimited delimited
+	install_compat rntokebab kebab
+	install_compat rntolower lower
+	install_compat rntolowerleading lowerleading
+	install_compat rntopascal pascal
+	install_compat rntosnake snake
+	install_compat rntotitle title
+	install_compat rntoupper upper
+	install_compat rntoupperleading upperleading
+	install_compat rntrim trim
+}
