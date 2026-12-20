@@ -9,7 +9,8 @@
     "winget": {},
     "chocolatey": {},
     "ebuild-binary": {
-      "category": "app-misc"
+      "category": "app-misc",
+      "iuse": "doc"
     }
   }
 }
@@ -20,11 +21,12 @@ EAPI={{.Target.EAPI}}
 DESCRIPTION={{shellQuote .Description}}
 HOMEPAGE={{shellQuote .Homepage}}
 SRC_URI="
-{{range .Assets}}	{{.GentooArch}}? ( {{.URL}} )
-{{end}}"
+{{range .Assets}}{{if or (eq .GentooArch "amd64") (eq .GentooArch "arm64")}}	{{.GentooArch}}? ( {{.URL}} -> ${P}-{{.Name}} )
+{{end}}{{end}}"
 LICENSE={{shellQuote .License}}
 SLOT={{shellQuote .Target.Slot}}
-KEYWORDS="{{join .Target.Keywords " "}}"
+KEYWORDS="~amd64 ~arm64"
+IUSE={{shellQuote .Target.IUSE}}
 RESTRICT="strip test"
 
 S="${WORKDIR}"
@@ -40,6 +42,9 @@ install_compat() {
 src_install() {
 	dobin rntocase
 	doman man/rntocase*.1
+	if use doc; then
+		dodoc LICENSE
+	fi
 	install_compat rnacronym acronym
 	install_compat rnreverse reverse
 	install_compat rntocamel camel
