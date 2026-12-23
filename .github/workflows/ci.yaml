@@ -130,6 +130,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -146,11 +148,29 @@ jobs:
         uses: arran4/pull-packager@latest
         with:
           mode: release
-          tag: v0.3.3
+          tag: v0.3.6
           output: candidate
       - name: Check generated package index
         if: github.event_name == 'pull_request'
         run: jq -e '.files | type == "array" and length > 0' candidate/pull-packager-index.json
+      - name: Download the existing release archives
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.3.6 --pattern 'rntocase_0.3.6_linux_amd64.tar.gz' --pattern 'rntocase_0.3.6_linux_arm64.tar.gz' --pattern checksums.txt --dir historical
+      - name: Install the existing dispatcher and compatibility commands in Gentoo
+        if: github.event_name == 'pull_request'
+        run: bash scripts/verify-gentoo-package.sh candidate 0.3.6 historical release no-doc
+      - name: Build local release archives
+        if: github.event_name == 'pull_request'
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: release --snapshot --clean --skip=docker,announce,sign
+      - name: Verify future release archive and documentation handling
+        if: github.event_name == 'pull_request'
+        run: bash scripts/verify-gentoo-package.sh candidate 0.3.6 dist snapshot both
 
   validation-windows:
     name: Windows Symlink Policy Regression
@@ -397,6 +417,29 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Render the Gentoo recipe before publication
+        if: steps.release-context.outputs.stable == 'true' && steps.release-context.outputs.existing != 'true'
+        uses: arran4/pull-packager@latest
+        with:
+          mode: release
+          tag: ${{ github.ref_name }}
+          targets: ebuild-binary
+          output: gentoo-candidate
+      - name: Verify the real stable draft archives and native install
+        if: steps.release-context.outputs.stable == 'true' && steps.release-context.outputs.existing != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == true ]]
+          version=${TAG#v}
+          gh release download "$TAG" --pattern "rntocase_${version}_linux_amd64.tar.gz" --pattern "rntocase_${version}_linux_arm64.tar.gz" --pattern checksums.txt --dir gentoo-archives
+          for arch in amd64 arm64; do
+            archive="rntocase_${version}_linux_${arch}.tar.gz"
+            cmp "dist/$archive" "gentoo-archives/$archive"
+          done
+          env -u GH_TOKEN bash scripts/verify-gentoo-package.sh gentoo-candidate "$version" gentoo-archives release both
       - name: Attach package definitions to stable draft
         if: steps.release-context.outputs.stable == 'true' && steps.release-context.outputs.existing != 'true'
         uses: arran4/pull-packager@latest
@@ -417,7 +460,16 @@ jobs:
             trap 'rm -rf "$tmp"' EXIT
             gh release download "$TAG" --pattern pull-packager-index.json --dir "$tmp"
             jq -e --arg tag "$TAG" '.tag == $tag and ([.files[].target] | unique | sort) == ["arch","cask","chocolatey","ebuild","nix","scoop","winget"]' "$tmp/pull-packager-index.json"
-            if [[ "$EXISTING" != true ]]; then cmp candidate/pull-packager-index.json "$tmp/pull-packager-index.json"; fi
+            if [[ "$EXISTING" != true ]]; then
+              cmp candidate/pull-packager-index.json "$tmp/pull-packager-index.json"
+              recipe="rntocase-bin-${TAG#v}.ebuild"
+              cmp "gentoo-candidate/$recipe" "candidate/$recipe"
+              gh release download "$TAG" --pattern "$recipe" --dir "$tmp"
+              cmp "gentoo-candidate/$recipe" "$tmp/$recipe"
+              hash=$(sha256sum "$tmp/$recipe" | cut -d' ' -f1)
+              jq -e --arg recipe "$recipe" --arg hash "$hash" \
+                '.files | map(select(.target == "ebuild")) | length == 1 and .[0].asset == $recipe and .[0].sha256 == $hash' "$tmp/pull-packager-index.json"
+            fi
           fi
           [[ "$EXISTING" != true ]] || exit 0
           if [[ "$STABLE" == true ]]; then

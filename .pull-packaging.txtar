@@ -23,7 +23,7 @@ HOMEPAGE={{shellQuote .Homepage}}
 SRC_URI="
 {{range .Assets}}{{if or (eq .GentooArch "amd64") (eq .GentooArch "arm64")}}	{{.GentooArch}}? ( {{.URL}} -> ${P}-{{.Name}} )
 {{end}}{{end}}"
-LICENSE={{shellQuote .License}}
+LICENSE="GPL-3"
 SLOT={{shellQuote .Target.Slot}}
 KEYWORDS="~amd64 ~arm64"
 IUSE={{shellQuote .Target.IUSE}}
