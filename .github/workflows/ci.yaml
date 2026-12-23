@@ -148,7 +148,7 @@ jobs:
         uses: arran4/pull-packager@latest
         with:
           mode: release
-          tag: v0.3.6
+          tag: v0.3.3
           output: candidate
       - name: Check generated package index
         if: github.event_name == 'pull_request'
@@ -160,7 +160,7 @@ jobs:
         run: gh release download v0.3.6 --pattern 'rntocase_0.3.6_linux_amd64.tar.gz' --pattern 'rntocase_0.3.6_linux_arm64.tar.gz' --pattern checksums.txt --dir historical
       - name: Install the existing dispatcher and compatibility commands in Gentoo
         if: github.event_name == 'pull_request'
-        run: bash scripts/verify-gentoo-package.sh candidate 0.3.6 historical release no-doc
+        run: bash scripts/verify-gentoo-package.sh candidate 0.3.3 historical historical no-doc 0.3.6
       - name: Build local release archives
         if: github.event_name == 'pull_request'
         uses: goreleaser/goreleaser-action@v7
@@ -170,7 +170,7 @@ jobs:
           args: release --snapshot --clean --skip=docker,announce,sign
       - name: Verify future release archive and documentation handling
         if: github.event_name == 'pull_request'
-        run: bash scripts/verify-gentoo-package.sh candidate 0.3.6 dist snapshot both
+        run: bash scripts/verify-gentoo-package.sh candidate 0.3.3 dist snapshot both
 
   validation-windows:
     name: Windows Symlink Policy Regression

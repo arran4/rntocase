@@ -4,10 +4,13 @@ set -euo pipefail
 candidate=$(realpath -- "${1:?candidate directory}")
 version=${2:?recipe version}
 archives=$(realpath -- "${3:?archive directory}")
-payload=${4:?release or snapshot}
+payload=${4:?release, historical or snapshot}
 coverage=${5:?no-doc or both}
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-[[ "$payload" == release || "$payload" == snapshot ]]
+[[ "$payload" == release || "$payload" == snapshot || "$payload" == historical ]]
+archive_version=${6:-$version}
+[[ "$archive_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+if [[ "$payload" != historical ]]; then [[ "$archive_version" == "$version" ]]; fi
 [[ "$coverage" == no-doc || "$coverage" == both ]]
 pkg="rntocase-bin-$version"
 recipe="$pkg.ebuild"
@@ -45,7 +48,7 @@ for arch in amd64 arm64; do
     [[ ${#inputs[@]} == 1 ]]
     input=${inputs[0]}
   else
-    input="$archives/$name"
+    input="$archives/rntocase_${archive_version}_linux_${arch}.tar.gz"
   fi
   [[ -s "$input" ]]
   (cd "$archives"; awk -v file="$(basename "$input")" '$2 == file {print}' checksums.txt > "$work/checksum"; test "$(wc -l < "$work/checksum")" -eq 1; sha256sum --check "$work/checksum")
@@ -62,7 +65,8 @@ for arch in amd64 arm64; do
     arm64) readelf -h "$work/dispatcher" | grep -F 'AArch64' ;;
   esac
   grep -F "$name" "$candidate/$recipe"
-  # Snapshot bytes use the recipe's expected distfile name only in this disposable fixture.
+  # Historical and snapshot payloads are renamed only inside this disposable fixture.
+  # Stable releases use the exact versioned asset names in the verified recipe.
   cp "$input" "$work/distfiles/$pkg-$name"
 done
 
