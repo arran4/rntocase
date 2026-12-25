@@ -3,7 +3,6 @@ module github.com/arran4/rntocase
 go 1.26.0
 
 require (
-	github.com/arran4/go-subcommand v0.0.38
 	github.com/arran4/strings2 v0.0.19
 	github.com/bmatcuk/doublestar/v4 v4.10.0
 	github.com/iancoleman/strcase v0.3.0
@@ -14,6 +13,7 @@ require (
 )
 
 require (
+	github.com/arran4/go-subcommand v0.0.38 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/go-openapi/errors v0.22.8 // indirect
@@ -28,3 +28,5 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
+
+tool github.com/arran4/go-subcommand/cmd/gosubc
