@@ -2,43 +2,15 @@
 
 package main
 
-//go:generate sh -c "command -v gosubc >/dev/null 2>&1 && gosubc generate || go run github.com/arran4/go-subcommand/cmd/gosubc generate"
-
-import (
-	"fmt"
-	"os"
-
-	"github.com/arran4/rntocase/cmd"
-)
-
-var (
-	version = "dev"
-	commit  = "none"
-	date    = "unknown"
-)
+import "os"
 
 // Provenance
 var (
-	GeneratorVersion = "v0.0.28"
-	GeneratedAt      = "2026-09-15T03:48:28Z"
-	ProjectCommit    = "930e736c899fc96965853ef66d67c1df1d6896a8"
+	GeneratorVersion = "v0.0.38"
+	GeneratedAt      = ""
+	ProjectCommit    = ""
 )
 
 func main() {
-	root, err := NewRoot("rntocase", version, commit, date)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		os.Exit(1)
-	}
-
-	if err := root.Execute(os.Args[1:]); err != nil {
-		if e, ok := err.(*cmd.ErrExitCode); ok {
-			if e.Err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", e.Err)
-			}
-			os.Exit(e.Code)
-		}
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		os.Exit(1)
-	}
+	os.Exit(generatedRun(os.Args[1:], os.Stderr))
 }

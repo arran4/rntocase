@@ -3,14 +3,11 @@ Usage: rntocase skill remove [flags...] <name>
 
 Remove a skill
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --scope string   (default: "project")   Installation scope
-    --agent string   (default: "common")    Target agent
+    {{formatFlagRow 16 22 "--scope string" "(default: \"project\")" "Installation scope"}}
+    {{formatFlagRow 16 22 "--agent string" "(default: \"common\")" "Target agent"}}
+    {{formatFlagRow 16 22 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    <name>     (min: 1) The name of the skill to remove
+    {{formatHelpRow 6 "<name>" "(min: 1) The name of the skill to remove"}}

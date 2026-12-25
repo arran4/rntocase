@@ -8,19 +8,16 @@ Examples:
 rntocase dot --dry-run "hello world"
 rntocase dot --interactive *
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --delimiter string   (default: ".")   The delimiter to use
-    --json                                Output in JSON format
-    --dry-run                             Print the rename operations to be performed without executing them
-    --interactive                         Prompt for confirmation before executing each rename operation
-    --recursive, -R                       Recursively traverse directories
-    --include []string                    (type: []string) Include files matching pattern
-    --exclude []string                    (type: []string) Exclude files matching pattern
+    {{formatFlagRow 20 16 "--delimiter string" "(default: \".\")" "The delimiter to use"}}
+    {{formatFlagRow 20 16 "--json" "" "Output in JSON format"}}
+    {{formatFlagRow 20 16 "--dry-run" "" "Print the rename operations to be performed without executing them"}}
+    {{formatFlagRow 20 16 "--interactive" "" "Prompt for confirmation before executing each rename operation"}}
+    {{formatFlagRow 20 16 "--recursive, -R" "" "Recursively traverse directories"}}
+    {{formatFlagRow 20 16 "--include []string" "" "(type: []string) Include files matching pattern"}}
+    {{formatFlagRow 20 16 "--exclude []string" "" "(type: []string) Exclude files matching pattern"}}
+    {{formatFlagRow 20 16 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    [files...] The files to rename
+    {{formatHelpRow 10 "[files...]" "The files to rename"}}

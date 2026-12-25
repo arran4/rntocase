@@ -7,19 +7,16 @@ Examples:
 
 rntocase skill install --ref v1.2.0 --path skills/example --name example owner/repo
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --scope string          (default: "project")   Installation scope: user or project
-    --agent string          (default: "common")    Target agent
-    --replace                                      Replace existing skill
-    --ref string                                   Specific Git ref
-    --path string                                  Repository subdirectory
-    --name string                                  Local skill name
+    {{formatFlagRow 16 22 "--scope string" "(default: \"project\")" "Installation scope: user or project"}}
+    {{formatFlagRow 16 22 "--agent string" "(default: \"common\")" "Target agent"}}
+    {{formatFlagRow 16 22 "--replace" "" "Replace existing skill"}}
+    {{formatFlagRow 16 22 "--ref string" "" "Specific Git ref"}}
+    {{formatFlagRow 16 22 "--path string" "" "Repository subdirectory"}}
+    {{formatFlagRow 16 22 "--name string" "" "Local skill name"}}
+    {{formatFlagRow 16 22 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    <source>   (min: 1) Source repository/path
-    [nameOrPath] Optional fallback name/path
+    {{formatHelpRow 12 "<source>" "(min: 1) Source repository/path"}}
+    {{formatHelpRow 12 "[nameOrPath]" "Optional fallback name/path"}}

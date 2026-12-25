@@ -4,18 +4,11 @@ Usage: rntocase skill <subcommand>
 Manage AI agent skills for this CLI
 
 Subcommands:
-{{if .Recursive}}
-    skill inspect                            Inspect a skill
-    skill install                            Install a skill
-    skill list                               List skills
-    skill remove                             Remove a skill
-    skill update                             Update a skill
-{{else}}
-    inspect    Inspect a skill
-    install    Install a skill
-    list       List skills
-    remove     Remove a skill
-    update     Update a skill
-{{end}}
-    help         Print this help message
-    usage        Print this usage message
+{{ $maxSize := 7 }}{{ if .Recursive }}{{ $maxSize = 13 }}{{ end }}
+    {{ $label := "inspect" }}{{ if .Recursive }}{{ $label = "skill inspect" }}{{ end }}{{formatHelpRow $maxSize $label "Inspect a skill"}}
+    {{ $label := "install" }}{{ if .Recursive }}{{ $label = "skill install" }}{{ end }}{{formatHelpRow $maxSize $label "Install a skill"}}
+    {{ $label := "list" }}{{ if .Recursive }}{{ $label = "skill list" }}{{ end }}{{formatHelpRow $maxSize $label "List skills"}}
+    {{ $label := "remove" }}{{ if .Recursive }}{{ $label = "skill remove" }}{{ end }}{{formatHelpRow $maxSize $label "Remove a skill"}}
+    {{ $label := "update" }}{{ if .Recursive }}{{ $label = "skill update" }}{{ end }}{{formatHelpRow $maxSize $label "Update a skill"}}
+    {{formatHelpRow $maxSize "help" "Print this help message"}}
+    {{formatHelpRow $maxSize "usage" "Print this usage message"}}

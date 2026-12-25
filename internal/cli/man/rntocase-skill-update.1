@@ -4,32 +4,31 @@
 rntocase-skill-update \- Update a skill
 .SH SYNOPSIS
 .B rntocase skill update
-[scope] [agent] [force] [all] [name] 
+[scope] [agent] [force] [all] [name]
 .SH DESCRIPTION
 Update a skill
-
 
 .SH OPTIONS
 
 .TP
-.BR \-scope
-(string) Installation scope (default: project)
+.BR \-\-scope string
+Installation scope (default: "project")
 
 .TP
-.BR \-agent
-(string) Target agent (default: common)
+.BR \-\-agent string
+Target agent (default: "common")
 
 .TP
-.BR \-force
-(bool) Force update and overwrite local changes 
+.BR \-\-force
+Force update and overwrite local changes
 
 .TP
-.BR \-all
-(bool) Update all installed skills in the given scope 
+.BR \-\-all
+Update all installed skills in the given scope
 
 .TP
-.BR \-name
-(string) The name of the skill to update 
+.B <name>
+The name of the skill to update
 
 
 .SH SEE ALSO

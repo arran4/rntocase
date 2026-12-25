@@ -8,18 +8,15 @@ Examples:
 rntocase camel --dry-run "hello world"
 rntocase camel --interactive *
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --json                Output in JSON format
-    --dry-run             Print the rename operations to be performed without executing them
-    --interactive         Prompt for confirmation before executing each rename operation
-    --recursive, -R       Recursively traverse directories
-    --include []string    (type: []string) Include files matching pattern
-    --exclude []string    (type: []string) Exclude files matching pattern
+    {{formatFlagRow 20 0 "--json" "" "Output in JSON format"}}
+    {{formatFlagRow 20 0 "--dry-run" "" "Print the rename operations to be performed without executing them"}}
+    {{formatFlagRow 20 0 "--interactive" "" "Prompt for confirmation before executing each rename operation"}}
+    {{formatFlagRow 20 0 "--recursive, -R" "" "Recursively traverse directories"}}
+    {{formatFlagRow 20 0 "--include []string" "" "(type: []string) Include files matching pattern"}}
+    {{formatFlagRow 20 0 "--exclude []string" "" "(type: []string) Exclude files matching pattern"}}
+    {{formatFlagRow 20 0 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    [files...] The files to rename
+    {{formatHelpRow 10 "[files...]" "The files to rename"}}

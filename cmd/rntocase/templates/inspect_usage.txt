@@ -3,15 +3,12 @@ Usage: rntocase skill inspect [flags...] <name>
 
 Inspect a skill
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --scope string   (default: "project")   Installation scope
-    --agent string   (default: "common")    Target agent
-    --json                                  Output in JSON format
+    {{formatFlagRow 16 22 "--scope string" "(default: \"project\")" "Installation scope"}}
+    {{formatFlagRow 16 22 "--agent string" "(default: \"common\")" "Target agent"}}
+    {{formatFlagRow 16 22 "--json" "" "Output in JSON format"}}
+    {{formatFlagRow 16 22 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    <name>     (min: 1) The name of the skill to inspect
+    {{formatHelpRow 6 "<name>" "(min: 1) The name of the skill to inspect"}}
