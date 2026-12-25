@@ -8,20 +8,17 @@ Examples:
 rntocase delimited --delimiter "_" --dry-run "hello world"
 rntocase delimited --delimiter "-" --interactive *
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --delimiter string   (default: "")   The delimiter to use
-    --ignore string      (default: "")   The characters to ignore
-    --json                               Output in JSON format
-    --dry-run                            Print the rename operations to be performed without executing them
-    --interactive                        Prompt for confirmation before executing each rename operation
-    --recursive, -R                      Recursively traverse directories
-    --include []string                   (type: []string) Include files matching pattern
-    --exclude []string                   (type: []string) Exclude files matching pattern
+    {{formatFlagRow 20 15 "--delimiter string" "(default: \"\")" "The delimiter to use"}}
+    {{formatFlagRow 20 15 "--ignore string" "(default: \"\")" "The characters to ignore"}}
+    {{formatFlagRow 20 15 "--json" "" "Output in JSON format"}}
+    {{formatFlagRow 20 15 "--dry-run" "" "Print the rename operations to be performed without executing them"}}
+    {{formatFlagRow 20 15 "--interactive" "" "Prompt for confirmation before executing each rename operation"}}
+    {{formatFlagRow 20 15 "--recursive, -R" "" "Recursively traverse directories"}}
+    {{formatFlagRow 20 15 "--include []string" "" "(type: []string) Include files matching pattern"}}
+    {{formatFlagRow 20 15 "--exclude []string" "" "(type: []string) Exclude files matching pattern"}}
+    {{formatFlagRow 20 15 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    [files...] The files to rename
+    {{formatHelpRow 10 "[files...]" "The files to rename"}}

@@ -35,20 +35,26 @@ type UsageDataSkillUpdate struct {
 }
 
 func (c *SkillUpdate) Usage() {
-	err := executeUsage(os.Stderr, "update_usage.txt", UsageDataSkillUpdate{c, false})
+	err := executeUsage(c.outputStderr(), "update_usage.txt", UsageDataSkillUpdate{c, false})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error generating usage: %s\n", err)
+		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}
 }
+
+func (c *SkillUpdate) usageError(kind cmd.UsageErrorKind, flag string, cause error, format string, args ...any) error {
+	return newUsageError(c.commandPath(), kind, flag, cause, format, args...)
+}
+
+func (c *SkillUpdate) commandPath() string { return "rntocase skill update" }
 
 func (c *SkillUpdate) UsageRecursive() {
-	err := executeUsage(os.Stderr, "update_usage.txt", UsageDataSkillUpdate{c, true})
+	err := executeUsage(c.outputStderr(), "update_usage.txt", UsageDataSkillUpdate{c, true})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error generating usage: %s\n", err)
+		fmt.Fprintf(c.outputStderr(), "Error generating usage: %s\n", err)
 	}
 }
 
-func (c *SkillUpdate) Execute(args []string) error {
+func (c *SkillUpdate) Execute(args []string) (err error) {
 	var remainingArgs []string
 	dashDashSeen := false
 	for i := 0; i < len(args); i++ {
@@ -82,7 +88,7 @@ func (c *SkillUpdate) Execute(args []string) error {
 						value = args[i+1]
 						i++
 					} else {
-						return fmt.Errorf("flag %s requires a value", name)
+						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
 					}
 				}
 				c.scope = value
@@ -93,7 +99,7 @@ func (c *SkillUpdate) Execute(args []string) error {
 						value = args[i+1]
 						i++
 					} else {
-						return fmt.Errorf("flag %s requires a value", name)
+						return c.usageError(cmd.UsageMissingFlagValue, name, nil, "flag %s requires a value", name)
 					}
 				}
 				c.agent = value
@@ -102,7 +108,7 @@ func (c *SkillUpdate) Execute(args []string) error {
 				if hasValue {
 					b, err := strconv.ParseBool(value)
 					if err != nil {
-						return fmt.Errorf("invalid boolean value for flag %s: %s", name, value)
+						return c.usageError(cmd.UsageInvalidValue, name, err, "invalid boolean value for flag %s: %s", name, value)
 					}
 					c.force = b
 				} else {
@@ -113,14 +119,14 @@ func (c *SkillUpdate) Execute(args []string) error {
 				if hasValue {
 					b, err := strconv.ParseBool(value)
 					if err != nil {
-						return fmt.Errorf("invalid boolean value for flag %s: %s", name, value)
+						return c.usageError(cmd.UsageInvalidValue, name, err, "invalid boolean value for flag %s: %s", name, value)
 					}
 					c.all = b
 				} else {
 					c.all = true
 				}
 			default:
-				return fmt.Errorf("unknown flag: --%s", name)
+				return c.usageError(cmd.UsageUnknownFlag, name, nil, "unknown flag: --%s", name)
 			}
 		} else if strings.HasPrefix(arg, "-") && arg != "-" {
 			// Short flags
@@ -134,7 +140,7 @@ func (c *SkillUpdate) Execute(args []string) error {
 				found := false
 
 				if !found {
-					return fmt.Errorf("unknown flag: -%s", char)
+					return c.usageError(cmd.UsageUnknownFlag, char, nil, "unknown flag: -%s", char)
 				}
 			}
 		} else {
@@ -143,13 +149,34 @@ func (c *SkillUpdate) Execute(args []string) error {
 		}
 	}
 
+	isHelpRequest := !dashDashSeen && len(remainingArgs) > 0 && (remainingArgs[0] == "help" || remainingArgs[0] == "usage")
+	if !isHelpRequest && !dashDashSeen {
+		for _, arg := range remainingArgs {
+			if arg == "--" {
+				break
+			}
+			if arg == "-h" || arg == "--help" {
+				isHelpRequest = true
+				break
+			}
+		}
+	}
+
 	if !dashDashSeen && len(remainingArgs) > 0 {
 		if cmd, ok := c.SubCommands[remainingArgs[0]]; ok {
 			return cmd().Execute(remainingArgs[1:])
 		}
 	}
+
+	if isHelpRequest && len(remainingArgs) > 0 {
+		c.Usage()
+		return nil
+	}
+	if len(remainingArgs) > 1 {
+		return c.usageError(cmd.UsageInvalidArguments, "", nil, "expected at most 1 positional arguments, got %d", len(remainingArgs))
+	}
 	if len(remainingArgs) < 1 {
-		return fmt.Errorf("expected at least 1 positional arguments, got %d", len(remainingArgs))
+		return c.usageError(cmd.UsageInvalidArguments, "", nil, "expected at least 1 positional arguments, got %d", len(remainingArgs))
 	}
 	// Handle positional argument name
 	{
@@ -163,7 +190,7 @@ func (c *SkillUpdate) Execute(args []string) error {
 
 	if c.CommandAction != nil {
 		if err := c.CommandAction(c); err != nil {
-			return fmt.Errorf("update failed: %w", err)
+			return err
 		}
 	} else {
 		c.Usage()
@@ -179,6 +206,7 @@ func (c *Skill) NewSkillUpdate() *SkillUpdate {
 		Flags:       set,
 		SubCommands: make(map[string]func() Cmd),
 	}
+	set.SetOutput(v.outputStderr())
 
 	set.StringVar(&v.scope, "scope", "project", "Installation scope")
 
@@ -193,16 +221,20 @@ func (c *Skill) NewSkillUpdate() *SkillUpdate {
 
 		err := cli.RunSkillUpdate(c.scope, c.agent, c.force, c.all, c.name)
 		if err != nil {
+			var exitCode *cmd.ErrExitCode
+			if errors.As(err, &exitCode) {
+				return err
+			}
 			if errors.Is(err, cmd.ErrPrintHelp) {
 				c.Usage()
 				return nil
 			}
 			if errors.Is(err, cmd.ErrHelp) {
-				fmt.Fprintf(os.Stderr, "Use '%s help' for more information.\n", os.Args[0])
+				fmt.Fprintf(c.outputStderr(), "Use '%s help' for more information.\n", os.Args[0])
 				return nil
 			}
-			if e, ok := err.(*cmd.ErrExitCode); ok {
-				return e
+			if errors.Is(err, cmd.ErrUsage) {
+				return err
 			}
 			return fmt.Errorf("update failed: %w", err)
 		}

@@ -3,16 +3,13 @@ Usage: rntocase skill update [flags...] <name>
 
 Update a skill
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --scope string   (default: "project")   Installation scope
-    --agent string   (default: "common")    Target agent
-    --force                                 Force update and overwrite local changes
-    --all                                   Update all installed skills in the given scope
+    {{formatFlagRow 16 22 "--scope string" "(default: \"project\")" "Installation scope"}}
+    {{formatFlagRow 16 22 "--agent string" "(default: \"common\")" "Target agent"}}
+    {{formatFlagRow 16 22 "--force" "" "Force update and overwrite local changes"}}
+    {{formatFlagRow 16 22 "--all" "" "Update all installed skills in the given scope"}}
+    {{formatFlagRow 16 22 "-h, --help" "" "Print this help message"}}
 
 Positional Arguments:
-    <name>     The name of the skill to update
+    {{formatHelpRow 6 "<name>" "The name of the skill to update"}}

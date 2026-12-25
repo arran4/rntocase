@@ -2,47 +2,29 @@
 Usage: rntocase <subcommand>
 
 Subcommands:
-{{if .Recursive}}
-    acronym                                  Rename files by acronym
-    camel                                    Rename files to camel case
-    constant                                 Rename files to constant case
-    darwin                                   Rename files to darwin case
-    delimited                                Rename files with a custom delimiter
-    dot                                      Rename files to dot case
-    kebab                                    Rename files to kebab case
-    lower                                    Rename files to lower case
-    lowerleading                             Rename files with a lower leading character
-    man                                      Generate man pages
-    pascal                                   Rename files to pascal case
-    reverse                                  Reverse characters or words in file names
-    skill                                    Manage AI agent skills for this CLI
-    skill inspect                            Inspect a skill
-    skill install                            Install a skill
-    skill list                               List skills
-    skill remove                             Remove a skill
-    skill update                             Update a skill
-    snake                                    Rename files to snake case
-    title                                    Rename files to title case
-    trim                                     Trim whitespace or specific characters from file names
-    upper                                    Rename files to upper case
-    upperleading                             Rename files with an upper leading character
-{{else}}
-    acronym    Rename files by acronym
-    camel      Rename files to camel case
-    constant   Rename files to constant case
-    darwin     Rename files to darwin case
-    delimited  Rename files with a custom delimiter
-    dot        Rename files to dot case
-    kebab      Rename files to kebab case
-    lower      Rename files to lower case
-    lowerleading Rename files with a lower leading character
-    man        Generate man pages
-    pascal     Rename files to pascal case
-    reverse    Reverse characters or words in file names
-    skill      Manage AI agent skills for this CLI
-    snake      Rename files to snake case
-    title      Rename files to title case
-    trim       Trim whitespace or specific characters from file names
-    upper      Rename files to upper case
-    upperleading Rename files with an upper leading character
-{{end}}
+{{ $maxSize := 12 }}{{ if .Recursive }}{{ $maxSize = 13 }}{{ end }}
+    {{formatHelpRow $maxSize "acronym" "Rename files by acronym"}}
+    {{formatHelpRow $maxSize "camel" "Rename files to camel case"}}
+    {{formatHelpRow $maxSize "constant" "Rename files to constant case"}}
+    {{formatHelpRow $maxSize "darwin" "Rename files to darwin case"}}
+    {{formatHelpRow $maxSize "delimited" "Rename files with a custom delimiter"}}
+    {{formatHelpRow $maxSize "dot" "Rename files to dot case"}}
+    {{formatHelpRow $maxSize "kebab" "Rename files to kebab case"}}
+    {{formatHelpRow $maxSize "lower" "Rename files to lower case"}}
+    {{formatHelpRow $maxSize "lowerleading" "Rename files with a lower leading character"}}
+    {{formatHelpRow $maxSize "man" "Generate man pages"}}
+    {{formatHelpRow $maxSize "pascal" "Rename files to pascal case"}}
+    {{formatHelpRow $maxSize "reverse" "Reverse characters or words in file names"}}
+    {{formatHelpRow $maxSize "skill" "Manage AI agent skills for this CLI"}}
+{{- if .Recursive}}
+    {{formatHelpRow $maxSize "skill inspect" "Inspect a skill"}}
+    {{formatHelpRow $maxSize "skill install" "Install a skill"}}
+    {{formatHelpRow $maxSize "skill list" "List skills"}}
+    {{formatHelpRow $maxSize "skill remove" "Remove a skill"}}
+    {{formatHelpRow $maxSize "skill update" "Update a skill"}}
+{{- end}}
+    {{formatHelpRow $maxSize "snake" "Rename files to snake case"}}
+    {{formatHelpRow $maxSize "title" "Rename files to title case"}}
+    {{formatHelpRow $maxSize "trim" "Trim whitespace or specific characters from file names"}}
+    {{formatHelpRow $maxSize "upper" "Rename files to upper case"}}
+    {{formatHelpRow $maxSize "upperleading" "Rename files with an upper leading character"}}

@@ -4,7 +4,7 @@
 rntocase-skill-install \- Install a skill
 .SH SYNOPSIS
 .B rntocase skill install
-[scope] [agent] [replace] [ref] [path] [name] [source] [nameOrPath] 
+[scope] [agent] [replace] [ref] [path] [name] [source] [nameOrPath]
 .SH DESCRIPTION
 Install a skill
 
@@ -12,40 +12,39 @@ Examples:
 
 rntocase skill install --ref v1.2.0 --path skills/example --name example owner/repo
 
-
 .SH OPTIONS
 
 .TP
-.BR \-scope
-(string) Installation scope: user or project (default: project)
+.BR \-\-scope string
+Installation scope: user or project (default: "project")
 
 .TP
-.BR \-agent
-(string) Target agent (default: common)
+.BR \-\-agent string
+Target agent (default: "common")
 
 .TP
-.BR \-replace
-(bool) Replace existing skill 
+.BR \-\-replace
+Replace existing skill
 
 .TP
-.BR \-ref
-(string) Specific Git ref 
+.BR \-\-ref string
+Specific Git ref
 
 .TP
-.BR \-path
-(string) Repository subdirectory 
+.BR \-\-path string
+Repository subdirectory
 
 .TP
-.BR \-name
-(string) Local skill name 
+.BR \-\-name string
+Local skill name
 
 .TP
-.BR \-source
-(string) (min: 1) Source repository/path 
+.B <source>
+(min: 1) Source repository/path
 
 .TP
-.BR \-name-or-path
-(string) Optional fallback name/path 
+.B [nameOrPath]
+Optional fallback name/path (default: "")
 
 
 .SH SEE ALSO

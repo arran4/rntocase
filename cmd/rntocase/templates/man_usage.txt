@@ -7,10 +7,7 @@ Examples:
 
 rntocase man --dir ./manpages
 
-Subcommands:
-    help         Print this help message
-    usage        Print this usage message
-
 
 Flags:
-    --dir string    Directory to write man pages to
+    {{formatFlagRow 14 0 "--dir string" "" "Directory to write man pages to"}}
+    {{formatFlagRow 14 0 "-h, --help" "" "Print this help message"}}
